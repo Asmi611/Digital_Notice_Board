@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 📢 NoticeSphere — College Digital Notice Board
 
 A clean, production-ready web app that centralizes all college announcements so students never miss important notices again.
@@ -83,3 +84,6 @@ digital-notice-board/
 - **Frontend:** Vanilla HTML/CSS/JS
 - **Fonts:** Syne + DM Sans (Google Fonts)
 - **Icons:** Font Awesome 6
+=======
+# Digital_Notice_Board
+>>>>>>> c995ef537f2c2cae9b9b90069b95adc24ff8cb9b
