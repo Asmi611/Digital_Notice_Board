@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if notice %}Edit{% else %}Create{% endif %} Notice — NoticeSphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="site-header admin-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="brand-icon"><i class="fas fa-bullhorn"></i></div>
+      <div class="brand-text">
+        <span class="brand-name">NoticeSphere</span>
+        <span class="brand-sub admin-sub"><i class="fas fa-shield-alt"></i> Admin Portal</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="/admin/dashboard" class="btn-ghost"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin/logout" class="btn-logout"><i class="fas fa-sign-out-alt"></i></a>
+    </nav>
+  </div>
+</header>
+
+<div class="form-container">
+  <div class="form-card">
+    <div class="form-card-header">
+      <h1 class="form-title">
+        {% if notice %}
+        <i class="fas fa-edit"></i> Edit Notice
+        {% else %}
+        <i class="fas fa-plus-circle"></i> Create New Notice
+        {% endif %}
+      </h1>
+      <p class="form-sub">Fill in the details below to {% if notice %}update this{% else %}publish a new{% endif %} notice</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="notice-form" id="noticeForm">
+
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">Notice Title <span class="required">*</span></label>
+          <input type="text" name="title" class="form-control" 
+                 value="{{ notice['title'] if notice else '' }}"
+                 placeholder="Enter a clear, descriptive title" required maxlength="200">
+          <span class="form-hint">Make the title specific and informative</span>
+        </div>
+      </div>
+
+      <div class="form-row two-col">
+        <div class="form-group">
+          <label class="form-label">Category <span class="required">*</span></label>
+          <select name="category" class="form-control" required id="categorySelect">
+            <option value="">Select category...</option>
+            {% for cat in ['Exam', 'Event', 'Holiday', 'Placement', 'General'] %}
+            <option value="{{ cat }}" {% if notice and notice['category'] == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notice Date <span class="required">*</span></label>
+          <input type="date" name="date" class="form-control" 
+                 value="{{ notice['date'] if notice else '' }}" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">Description <span class="required">*</span></label>
+          <textarea name="description" class="form-control form-textarea" 
+                    placeholder="Write the full notice content here..." required rows="6">{{ notice['description'] if notice else '' }}</textarea>
+          <span class="form-hint char-counter" id="charCounter">0 characters</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">Attachment <span class="optional">(optional)</span></label>
+          <div class="file-upload-area" id="fileUploadArea">
+            <input type="file" name="attachment" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.gif" class="file-input-hidden">
+            <div class="file-upload-content" onclick="document.getElementById('fileInput').click()">
+              <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+              <span class="file-upload-text">Click to upload or drag & drop</span>
+              <span class="file-upload-types">PDF, PNG, JPG, GIF up to 10MB</span>
+            </div>
+            <div class="file-selected" id="fileSelected" style="display:none">
+              <i class="fas fa-file-check"></i>
+              <span id="fileName"></span>
+              <button type="button" onclick="clearFile()" class="file-clear"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+          {% if notice and notice['attachment_url'] %}
+          <div class="current-attachment">
+            <i class="fas fa-paperclip"></i>
+            Current: <a href="{{ notice['attachment_url'] }}" target="_blank">View Attachment</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="pin-toggle">
+            <input type="checkbox" name="is_pinned" id="isPinned" {% if notice and notice['is_pinned'] %}checked{% endif %}>
+            <div class="pin-toggle-visual">
+              <div class="pin-toggle-thumb"></div>
+            </div>
+            <div class="pin-toggle-label">
+              <span class="pin-toggle-title"><i class="fas fa-thumbtack"></i> Pin this notice</span>
+              <span class="pin-toggle-desc">Pinned notices appear at the top of the board for everyone</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="/admin/dashboard" class="btn-secondary"><i class="fas fa-times"></i> Cancel</a>
+        <button type="submit" class="btn-primary">
+          <i class="fas fa-{% if notice %}save{% else %}paper-plane{% endif %}"></i>
+          {% if notice %}Update Notice{% else %}Publish Notice{% endif %}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+// Character counter
+const desc = document.querySelector('textarea[name="description"]');
+const counter = document.getElementById('charCounter');
+function updateCounter() { counter.textContent = desc.value.length + ' characters'; }
+desc.addEventListener('input', updateCounter);
+updateCounter();
+
+// File upload
+const fileInput = document.getElementById('fileInput');
+const fileSelected = document.getElementById('fileSelected');
+const fileUploadContent = document.querySelector('.file-upload-content');
+const fileNameEl = document.getElementById('fileName');
+
+fileInput.addEventListener('change', function() {
+  if (this.files[0]) {
+    fileNameEl.textContent = this.files[0].name;
+    fileSelected.style.display = 'flex';
+    fileUploadContent.style.display = 'none';
+  }
+});
+
+function clearFile() {
+  fileInput.value = '';
+  fileSelected.style.display = 'none';
+  fileUploadContent.style.display = 'flex';
+}
+
+// Drag & drop
+const uploadArea = document.getElementById('fileUploadArea');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) { fileInput.files = e.dataTransfer.files; fileNameEl.textContent = file.name; fileSelected.style.display = 'flex'; fileUploadContent.style.display = 'none'; }
+});
+
+// Category color preview
+const catSelect = document.getElementById('categorySelect');
+catSelect.addEventListener('change', function() {
+  catSelect.className = 'form-control cat-select-' + this.value.toLowerCase();
+});
+if (catSelect.value) catSelect.className = 'form-control cat-select-' + catSelect.value.toLowerCase();
+</script>
+</body>
+</html>

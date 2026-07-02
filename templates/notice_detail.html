@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ notice['title'] }} — NoticeSphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="brand-icon"><i class="fas fa-bullhorn"></i></div>
+      <div class="brand-text">
+        <span class="brand-name">NoticeSphere</span>
+        <span class="brand-sub">College Digital Notice Board</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+    </nav>
+  </div>
+</header>
+
+<div class="detail-container">
+  <div class="detail-card">
+    <div class="detail-meta-row">
+      {% set cat_icons = {'Exam': 'fa-file-alt', 'Event': 'fa-calendar-star', 'Holiday': 'fa-umbrella-beach', 'Placement': 'fa-briefcase', 'General': 'fa-thumbtack'} %}
+      <span class="category-badge cat-{{ notice['category']|lower }}">
+        <i class="fas {{ cat_icons.get(notice['category'], 'fa-tag') }}"></i>
+        {{ notice['category'] }}
+      </span>
+      {% if notice['is_pinned'] %}
+      <span class="pinned-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+      {% endif %}
+    </div>
+
+    <h1 class="detail-title">{{ notice['title'] }}</h1>
+
+    <div class="detail-info-row">
+      <span class="info-chip"><i class="fas fa-calendar"></i> {{ notice['date'] }}</span>
+      <span class="info-chip"><i class="fas fa-clock"></i> Posted {{ notice['created_at'][:10] }}</span>
+    </div>
+
+    <div class="detail-divider"></div>
+
+    <div class="detail-body">
+      {{ notice['description'] }}
+    </div>
+
+    {% if notice['attachment_url'] %}
+    <div class="attachment-section">
+      <div class="attachment-label"><i class="fas fa-paperclip"></i> Attachment</div>
+      <a href="{{ notice['attachment_url'] }}" target="_blank" class="attachment-btn" download>
+        <i class="fas fa-download"></i>
+        Download Attachment
+      </a>
+      {% if notice['attachment_url'].lower().endswith(('.png', '.jpg', '.jpeg', '.gif')) %}
+      <div class="attachment-preview">
+        <img src="{{ notice['attachment_url'] }}" alt="Attachment preview">
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="detail-actions">
+      <a href="/" class="btn-secondary"><i class="fas fa-arrow-left"></i> Back to Board</a>
+      {% if session.get('admin') %}
+      <a href="/admin/notice/edit/{{ notice['id'] }}" class="btn-primary"><i class="fas fa-edit"></i> Edit Notice</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2024 NoticeSphere — College Digital Notice Board</span>
+    <a href="/admin/login"><i class="fas fa-user-shield"></i> Admin Portal</a>
+  </div>
+</footer>
+
+</body>
+</html>

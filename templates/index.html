@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Digital Notice Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="brand-icon"><i class="fas fa-bullhorn"></i></div>
+      <div class="brand-text">
+        <span class="brand-name">NoticeSphere</span>
+        <span class="brand-sub">College Digital Notice Board</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="/admin/login" class="btn-admin"><i class="fas fa-lock"></i> Admin</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero Strip -->
+<div class="hero-strip">
+  <div class="hero-inner">
+    <div class="live-dot"></div>
+    <span>Live updates from your campus — all notices in one place</span>
+  </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="search-wrap">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search notices by title or content...">
+      <button class="search-clear" id="searchClear" style="display:none"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="filter-controls">
+      <select id="categoryFilter" class="filter-select">
+        <option value="">All Categories</option>
+        <option value="Exam">📝 Exam</option>
+        <option value="Event">🎉 Event</option>
+        <option value="Holiday">🌴 Holiday</option>
+        <option value="Placement">💼 Placement</option>
+        <option value="General">📌 General</option>
+      </select>
+      <input type="date" id="dateFrom" class="filter-select" title="From date">
+      <input type="date" id="dateTo" class="filter-select" title="To date">
+      <select id="sortOrder" class="filter-select">
+        <option value="latest">⬇ Latest First</option>
+        <option value="oldest">⬆ Oldest First</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar" id="statsBar">
+  <div class="stats-inner">
+    <span class="stat-item"><span class="stat-num" id="totalCount">0</span> Total</span>
+    <span class="stat-sep">|</span>
+    <span class="stat-item"><span class="stat-num" id="pinnedCount">0</span> Pinned</span>
+    <span class="stat-sep">|</span>
+    <span class="stat-item" id="filterStatus">Showing all notices</span>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main class="main-content">
+
+  <!-- Pinned Notices -->
+  <section id="pinnedSection" class="pinned-section" style="display:none">
+    <div class="section-label pinned-label">
+      <i class="fas fa-thumbtack"></i> Pinned Notices
+    </div>
+    <div class="notices-grid" id="pinnedGrid"></div>
+  </section>
+
+  <!-- All Notices -->
+  <section class="all-section">
+    <div class="section-label">
+      <i class="fas fa-list-ul"></i> <span id="allLabel">All Notices</span>
+    </div>
+    <div class="notices-grid" id="noticesGrid"></div>
+    <div id="emptyState" class="empty-state" style="display:none">
+      <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+      <h3>No notices found</h3>
+      <p>Try adjusting your search or filter criteria</p>
+      <button class="btn-reset" onclick="resetFilters()">Clear Filters</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>© 2024 NoticeSphere — College Digital Notice Board</span>
+    <a href="/admin/login"><i class="fas fa-user-shield"></i> Admin Portal</a>
+  </div>
+</footer>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
